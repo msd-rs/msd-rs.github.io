@@ -1,10 +1,32 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var stored = localStorage.getItem("color-scheme");
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (stored === "light" || stored === "dark") {
+          if (meta) meta.setAttribute("content", stored);
+          document.documentElement.classList.toggle("dark", stored === "dark");
+        } else {
+          if (meta) meta.setAttribute("content", "light dark");
+          var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.classList.toggle("dark", prefersDark);
+        }
+      } catch (e) {
+        var fallbackDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.classList.toggle("dark", fallbackDark);
+      }
+    </script>
+    <meta
+      name="description"
+      content="msd-rs: AI-First Quantitative Research Platform combining msd-backtest, py-alpha-lib, and msd time-series database."
+    />
     <link rel="icon" type="image/svg+xml" href="./logo.svg" />
-    <title>Bun + React</title>
+    <title>msd-rs — AI-First 量化投研平台 | Quantitative Research Platform</title>
     <script type="module" src="./frontend.tsx" async></script>
   </head>
   <body>

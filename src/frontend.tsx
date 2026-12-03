@@ -1,21 +1,26 @@
 /**
- * This file is the entry point for the React app, it sets up the root
- * element and renders the App component to the DOM.
- *
- * It is included in `src/index.html`.
+ * Entry point for the React app, mounting App to #root.
+ * Supports Bun HMR in dev mode and clean static rendering in production.
  */
 
 import { StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { App } from "./App";
 
-const elem = document.getElementById("root")!;
+const elem = document.getElementById("root");
+if (!elem) {
+  throw new Error("Root element #root not found");
+}
+
 const app = (
   <StrictMode>
     <App />
   </StrictMode>
 );
 
-// https://bun.com/docs/bundler/hot-reloading#import-meta-hot-data
-type HotData = { root?: Root };
-((import.meta.hot.data as HotData).root ??= createRoot(elem)).render(app);
+if (import.meta.hot) {
+  type HotData = { root?: Root };
+  ((import.meta.hot.data as HotData).root ??= createRoot(elem)).render(app);
+} else {
+  createRoot(elem).render(app);
+}
