@@ -1,4 +1,10 @@
-import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export interface TabItem<T extends string> {
@@ -24,6 +30,34 @@ export function Tabs<T extends string>({
 }: TabsProps<T>) {
   const baseId = useId();
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const panelRefs = useRef<Array<HTMLDivElement | null>>([]);
+
+  useEffect(() => {
+    const cleanups: Array<() => void> = [];
+
+    items.forEach((item, index) => {
+      const panel = panelRefs.current[index];
+      if (!panel) return;
+      if (item.id === activeId) {
+        panel.removeAttribute("hidden");
+      } else {
+        panel.setAttribute("hidden", "until-found");
+      }
+      const handleBeforeMatch = () => {
+        onChange(item.id);
+      };
+      panel.addEventListener("beforematch", handleBeforeMatch);
+      cleanups.push(() =>
+        panel.removeEventListener("beforematch", handleBeforeMatch),
+      );
+    });
+
+    return () => {
+      for (const cleanup of cleanups) {
+        cleanup();
+      }
+    };
+  }, [activeId, items, onChange]);
 
   function selectAndFocus(index: number) {
     const target = items[index];
@@ -91,19 +125,23 @@ export function Tabs<T extends string>({
         })}
       </div>
 
-      <div className="pt-6">
-        {items.map((item) => {
+      <div className="grid">
+        {items.map((item, index) => {
           const isSelected = item.id === activeId;
           const tabId = `${baseId}-tab-${item.id}`;
           return (
             <div
               key={item.id}
+              ref={(el) => {
+                panelRefs.current[index] = el;
+              }}
               role="tabpanel"
               aria-labelledby={tabId}
               hidden={!isSelected}
               tabIndex={isSelected ? 0 : undefined}
+              className="col-start-1 row-start-1 min-w-0"
             >
-              {isSelected ? item.content : null}
+              <div className="pt-6">{item.content}</div>
             </div>
           );
         })}

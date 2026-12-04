@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import "./index.css";
 import { AiWorkflowSection } from "@/components/AiWorkflowSection";
 import { ArchitectureSection } from "@/components/ArchitectureSection";
 import { BenchmarksSection } from "@/components/BenchmarksSection";
@@ -8,12 +7,7 @@ import { Hero } from "@/components/Hero";
 import { Navbar } from "@/components/Navbar";
 import { ProjectsSection } from "@/components/ProjectsSection";
 import { QuickstartSection } from "@/components/QuickstartSection";
-import {
-  detectInitialLang,
-  saveLang,
-  translations,
-  type Lang,
-} from "@/lib/i18n";
+import { translations, type Lang } from "@/lib/i18n";
 import {
   applyThemeToDom,
   computeNextOverride,
@@ -31,26 +25,42 @@ function getSystemPrefersDark(): boolean {
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
-export function App() {
-  const [lang, setLang] = useState<Lang>(() => detectInitialLang());
-  const [themeOverride, setThemeOverride] = useState<ThemeOverride>(() =>
-    typeof window !== "undefined" ? readStoredTheme() : null,
-  );
-  const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() =>
-    getSystemPrefersDark(),
-  );
+export interface AppProps {
+  initialLang?: Lang;
+}
+
+export function App({ initialLang = "zh" }: AppProps) {
+  const [lang] = useState<Lang>(initialLang);
+  const [themeOverride, setThemeOverride] = useState<ThemeOverride>(null);
+  const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(false);
+  const [themeHydrated, setThemeHydrated] = useState<boolean>(false);
 
   const t = translations[lang];
-  const resolvedTheme = applyThemeToDom(themeOverride, systemPrefersDark);
 
   useEffect(() => {
     document.documentElement.lang = t.meta.htmlLang;
     document.title = t.meta.title;
-  }, [t.meta.htmlLang, t.meta.title]);
+    const descMeta = document.querySelector<HTMLMetaElement>(
+      'meta[name="description"]',
+    );
+    if (descMeta) {
+      descMeta.content = t.meta.description;
+    }
+  }, [t.meta.description, t.meta.htmlLang, t.meta.title]);
 
   useEffect(() => {
+    const initialOverride = readStoredTheme();
+    const initialSystemDark = getSystemPrefersDark();
+    setThemeOverride(initialOverride);
+    setSystemPrefersDark(initialSystemDark);
+    setThemeHydrated(true);
+    applyThemeToDom(initialOverride, initialSystemDark);
+  }, []);
+
+  useEffect(() => {
+    if (!themeHydrated) return;
     applyThemeToDom(themeOverride, systemPrefersDark);
-  }, [themeOverride, systemPrefersDark]);
+  }, [themeHydrated, themeOverride, systemPrefersDark]);
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) {
@@ -75,18 +85,17 @@ export function App() {
     };
   }, []);
 
-  function handleToggleLang() {
-    setLang((prev) => {
-      const next: Lang = prev === "zh" ? "en" : "zh";
-      saveLang(next);
-      return next;
-    });
-  }
-
   function handleToggleTheme() {
-    const nextOverride = computeNextOverride(themeOverride, systemPrefersDark);
+    const currentOverride = themeHydrated ? themeOverride : readStoredTheme();
+    const currentSystemDark = themeHydrated
+      ? systemPrefersDark
+      : getSystemPrefersDark();
+    const nextOverride = computeNextOverride(currentOverride, currentSystemDark);
     setThemeOverride(nextOverride);
+    setSystemPrefersDark(currentSystemDark);
+    setThemeHydrated(true);
     persistThemeOverride(nextOverride);
+    applyThemeToDom(nextOverride, currentSystemDark);
   }
 
   return (
@@ -98,13 +107,7 @@ export function App() {
         {t.skipLink}
       </a>
 
-      <Navbar
-        t={t}
-        lang={lang}
-        onToggleLang={handleToggleLang}
-        resolvedTheme={resolvedTheme}
-        onToggleTheme={handleToggleTheme}
-      />
+      <Navbar t={t} lang={lang} onToggleTheme={handleToggleTheme} />
 
       <main id="main-content" tabIndex={-1}>
         <Hero t={t} />

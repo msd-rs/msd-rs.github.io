@@ -111,3 +111,16 @@ bun --hot ./index.ts
 ```
 
 For more information, read the Bun API docs in `node_modules/bun-types/docs/**.mdx`.
+
+## SEO & Static Pre-rendering (SSG)
+
+All pages and components in this site MUST preserve full Search Engine Optimization (SEO) and AI Search / Generative Engine Optimization (GEO) support:
+
+- **Build-time SSG is mandatory:** `build.ts` pre-renders full HTML via `react-dom/server` (`renderToString`) into `dist/` and `src/frontend.tsx` hydrates with `hydrateRoot`. Never ship an empty `<div id="root"></div>` in production builds.
+- **Zero hydration mismatches:** Components MUST NOT branch on `window`, `localStorage`, `matchMedia`, or `navigator` during initial React render. Theme UI state (such as sun/moon icons and screen-reader labels) is switched via CSS (`dark:` variants synced by the inline `<head>` script), and initial locale comes from `initialLang` (`data-initial-lang` / URL path).
+- **Multilingual URLs & `hreflang` parity:** Keep separate static routes for Simplified Chinese (`/` → `dist/index.html`, `lang="zh-CN"`) and English (`/en/` → `dist/en/index.html`, `lang="en"`). Every route must include `<link rel="canonical">`, bidirectional `<link rel="alternate" hreflang="zh-CN" | "en" | "x-default">`, and use crawlable `<a href>` links (not click-only `<button>`) for switching languages.
+- **Root-relative asset paths:** Keep `publicPath: "/"` (and root-relative `/...` asset links) in `build.ts` so nested routes like `/en/` resolve CSS, JS, and icon bundles identically.
+- **Metadata & Structured Data (`src/lib/seo.ts`):** Every route must emit localized `<title>`, `<meta name="description">`, `<meta name="keywords">`, Open Graph (`og:*`), Twitter Card (`twitter:*`), `apple-touch-icon` (`/apple-touch-icon.png`), `og-image.png` (`1200x630`), and Schema.org JSON-LD (`Organization`, `WebSite`, and `SoftwareApplication` entries). Commit static PNG assets in `public/` and copy them into `dist/` in `build.ts`.
+- **Crawler & AI discovery files:** `bun run build` must always generate `dist/robots.txt`, `dist/sitemap.xml` (with `xhtml:link` `hreflang` entries), and `dist/llms.txt`.
+- **Crawlable UI & semantic structure:** Keep inactive tab/disclosure content mounted in the DOM (e.g. `hidden="until-found"` with `beforematch` in `src/components/Tabs.tsx`) rather than conditionally returning `null`, so search engines and find-in-page can index all benchmarks and code examples. Maintain one `<h1>` per page, sequential headings (`h1`→`h2`→`h3`), and semantic `<table>` markup for data comparisons.
+- **Verification gate:** Any change touching routes, head tags, i18n, or build config must pass `bun check`, `bun test` (including `src/lib/seo.test.ts` SSR checks), and `bun run build`.

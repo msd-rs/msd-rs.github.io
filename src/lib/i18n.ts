@@ -30,6 +30,7 @@ export interface Translations {
   meta: {
     htmlLang: "zh-CN" | "en";
     title: string;
+    description: string;
   };
   skipLink: string;
   nav: {
@@ -215,7 +216,9 @@ export const translations: Record<Lang, Translations> = {
   zh: {
     meta: {
       htmlLang: "zh-CN",
-      title: "msd-rs — AI-First 开源量化投研平台",
+      title: "msd-rs — AI-First 高性能开源量化投研平台",
+      description:
+        "msd-rs 是面向 AI 时代的高性能开源量化投研平台，整合 msd-backtest 向量化回测框架、py-alpha-lib Rust 并行因子库（729× 加速）与 msd RocksDB 零拷贝时序数据库（10M/s 查询），助力 AI Agent 与研究员实现端到端量化闭环。",
     },
     skipLink: "跳至主要内容",
     nav: {
@@ -549,7 +552,9 @@ export const translations: Record<Lang, Translations> = {
   en: {
     meta: {
       htmlLang: "en",
-      title: "msd-rs — AI-First Quantitative Research Platform",
+      title: "msd-rs — AI-First Open-Source Quantitative Research Platform",
+      description:
+        "msd-rs is an AI-First open-source quantitative research platform uniting the msd-backtest vectorized backtester, py-alpha-lib Rust factor engine (729x faster than pandas), and msd zero-copy RocksDB time-series database (up to 10M rows/s).",
     },
     skipLink: "Skip to main content",
     nav: {
@@ -883,6 +888,13 @@ export const translations: Record<Lang, Translations> = {
   },
 };
 
+export function detectLangFromPath(pathname: string): Lang | null {
+  if (pathname === "/en" || pathname.startsWith("/en/")) {
+    return "en";
+  }
+  return null;
+}
+
 export function detectInitialLang(
   storedOverride?: string | null,
   navigatorLangOverride?: string,
@@ -902,7 +914,7 @@ export function detectInitialLang(
   }
   const navLang = (
     navigatorLangOverride ??
-    (typeof navigator !== "undefined" ? navigator.language : "")
+    (typeof navigator !== "undefined" ? (navigator.language ?? "") : "")
   ).toLowerCase();
   return navLang.startsWith("en") ? "en" : "zh";
 }

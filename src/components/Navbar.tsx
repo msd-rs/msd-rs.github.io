@@ -2,23 +2,15 @@ import { useState } from "react";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { GitHubIcon, Logo } from "@/components/Logo";
 import { REPO_LINKS } from "@/lib/data";
-import type { Lang, Translations } from "@/lib/i18n";
-import type { ResolvedTheme } from "@/lib/theme";
+import { saveLang, type Lang, type Translations } from "@/lib/i18n";
 
 interface NavbarProps {
   t: Translations;
   lang: Lang;
-  onToggleLang: () => void;
-  resolvedTheme: ResolvedTheme;
   onToggleTheme: () => void;
 }
 
-export function Navbar({
-  t,
-  onToggleLang,
-  resolvedTheme,
-  onToggleTheme,
-}: NavbarProps) {
+export function Navbar({ t, lang, onToggleTheme }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const navLinks = [
@@ -29,8 +21,9 @@ export function Navbar({
     { href: "#quickstart", label: t.nav.quickstart },
   ];
 
-  const themeAriaLabel =
-    resolvedTheme === "dark" ? t.nav.themeToLightAria : t.nav.themeToDarkAria;
+  const nextLang: Lang = lang === "zh" ? "en" : "zh";
+  const alternateHref = nextLang === "en" ? "/en/" : "/";
+  const alternateHrefLang = nextLang === "en" ? "en" : "zh-CN";
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-md">
@@ -61,26 +54,36 @@ export function Navbar({
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5">
-          <button
-            type="button"
-            onClick={onToggleLang}
+          <a
+            href={alternateHref}
+            hrefLang={alternateHrefLang}
+            lang={alternateHrefLang}
+            onClick={() => saveLang(nextLang)}
             aria-label={t.nav.langToggleAria}
-            className="inline-flex min-h-[36px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg border border-border bg-surface/60 px-2.5 text-xs font-semibold tracking-wide text-foreground transition-colors hover:bg-muted"
+            className="inline-flex min-h-[36px] min-w-[44px] items-center justify-center rounded-lg border border-border bg-surface/60 px-2.5 text-xs font-semibold tracking-wide text-foreground transition-colors hover:bg-muted"
           >
             {t.nav.langToggleLabel}
-          </button>
+          </a>
 
           <button
             type="button"
             onClick={onToggleTheme}
-            aria-label={themeAriaLabel}
             className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface/60 text-foreground transition-colors hover:bg-muted"
           >
-            {resolvedTheme === "dark" ? (
-              <Sun className="h-4 w-4 text-accent-rust" aria-hidden="true" />
-            ) : (
-              <Moon className="h-4 w-4 text-brand" aria-hidden="true" />
-            )}
+            <Sun
+              className="hidden h-4 w-4 text-accent-rust dark:block"
+              aria-hidden="true"
+            />
+            <Moon
+              className="block h-4 w-4 text-brand dark:hidden"
+              aria-hidden="true"
+            />
+            <span className="visually-hidden hidden dark:inline">
+              {t.nav.themeToLightAria}
+            </span>
+            <span className="visually-hidden inline dark:hidden">
+              {t.nav.themeToDarkAria}
+            </span>
           </button>
 
           <a

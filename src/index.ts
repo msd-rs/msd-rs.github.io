@@ -1,32 +1,36 @@
+import path from "node:path";
 import { serve } from "bun";
 import index from "./index.html";
+import {
+  buildLlmsTxt,
+  buildRobotsTxt,
+  buildSitemapXml,
+} from "./lib/seo";
+
+const publicDir = path.join(process.cwd(), "public");
 
 const server = serve({
   routes: {
-    // Serve index.html for all unmatched routes.
+    "/": index,
+    "/en": index,
+    "/en/": index,
+    "/robots.txt": () =>
+      new Response(buildRobotsTxt(), {
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+      }),
+    "/sitemap.xml": () =>
+      new Response(buildSitemapXml(), {
+        headers: { "Content-Type": "application/xml; charset=utf-8" },
+      }),
+    "/llms.txt": () =>
+      new Response(buildLlmsTxt(), {
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+      }),
+    "/og-image.png": () =>
+      new Response(Bun.file(path.join(publicDir, "og-image.png"))),
+    "/apple-touch-icon.png": () =>
+      new Response(Bun.file(path.join(publicDir, "apple-touch-icon.png"))),
     "/*": index,
-
-    "/api/hello": {
-      GET() {
-        return Response.json({
-          message: "Hello, world!",
-          method: "GET",
-        });
-      },
-      PUT() {
-        return Response.json({
-          message: "Hello, world!",
-          method: "PUT",
-        });
-      },
-    },
-
-    "/api/hello/:name": (req) => {
-      const name = req.params.name;
-      return Response.json({
-        message: `Hello, ${name}!`,
-      });
-    },
   },
 
   development: process.env.NODE_ENV !== "production" && {

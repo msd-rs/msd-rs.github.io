@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-initial-lang="zh">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -21,12 +21,13 @@
         document.documentElement.classList.toggle("dark", fallbackDark);
       }
     </script>
+    <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+    <title>msd-rs — AI-First 高性能开源量化投研平台</title>
+    <!-- SEO_HEAD -->
     <meta
       name="description"
-      content="msd-rs: AI-First Quantitative Research Platform combining msd-backtest, py-alpha-lib, and msd time-series database."
+      content="msd-rs 是面向 AI 时代的高性能开源量化投研平台，整合 msd-backtest 向量化回测框架、py-alpha-lib Rust 并行因子库与 msd RocksDB 零拷贝时序数据库。"
     />
-    <link rel="icon" type="image/svg+xml" href="./logo.svg" />
-    <title>msd-rs — AI-First 量化投研平台 | Quantitative Research Platform</title>
     <script type="module" src="./frontend.tsx" async></script>
   </head>
   <body>
